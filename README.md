@@ -9,8 +9,8 @@ Static, print and plot-grade map sheets built on [Relief](https://github.com/Adm
 streams in strips (no browser canvas limit), vector overlays and graticule, and a PDF with live text.
 
 ```
-uv run sheet plan  north_sea --size a1-portrait
-uv run sheet build north_sea --size a1-portrait --dpi 150 \
+uv run python -m sheet plan  north_sea --size a1-portrait
+uv run python -m sheet build north_sea --size a1-portrait --dpi 150 \
   --title "The North Sea basin from the sea floor up" \
   --overlay ../ds-wildcat/data/fields_ns.geojson,name=fields,stroke=#8a4b3c,fill=#8a4b3c33,source="Sodir (NLOD 2.0)"
 ```

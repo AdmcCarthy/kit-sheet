@@ -39,3 +39,9 @@ ignore = ["E501"]  # HTML and SVG fragments
 
 [tool.ruff.lint.per-file-ignores]
 "spikes/*" = ["E402", "E702"]
+
+[tool.uv]
+# Managed computers (kit-overlook-operations-center docs/MANAGED_COMPUTER.md): copy from the cache, trust the Windows certificate store, uv-managed Python.
+link-mode = "copy"
+system-certs = true
+python-preference = "managed"
