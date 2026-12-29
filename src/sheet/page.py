@@ -274,6 +274,7 @@ def build_sheet(
     jpg = out / f"{stem}-map.jpg"
     Image.MAX_IMAGE_PIXELS = None
     Image.fromarray(np.ascontiguousarray(a)).save(jpg, quality=92, dpi=(spec.dpi, spec.dpi), subsampling=0)
+    del a  # Playwright snapshots the caller's frame locals; a memmap held there would lock `raw` on Windows
     files = []
     page_html, facts = build_page(spec, lay, src, style, jpg, meta)
     sz = lay["sheet"]
@@ -340,6 +341,7 @@ def build_sheet(
         from rasterio.transform import from_origin
 
         tif = out / f"{stem}-map.tif"
+        a = np.load(raw, mmap_mode="r")
         W, H = fr.size_px
         x0 = fr.centre[0] - W * fr.m_per_px / 2
         y1 = fr.centre[1] + H * fr.m_per_px / 2
@@ -363,10 +365,10 @@ def build_sheet(
             for j in range(0, H, 512):
                 j1 = min(H, j + 512)
                 dst.write(np.moveaxis(np.asarray(a[j:j1]), -1, 0), window=((j, j1), (0, W)))
+        del a
         files.append(
             {"file": tif.name, "format": "geotiff (map only)", "px": [W, H], "bytes": tif.stat().st_size, "sha256": _sha(tif)}
         )
-    del a
     if not keep_raw:
         raw.unlink()
     res = facts["resolution"]
